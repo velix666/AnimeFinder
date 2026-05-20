@@ -1,0 +1,13 @@
+import { useEffect as useDetailsEffect, useState as useDetailsState } from "react";
+import { Link as DetailsLink, useParams } from "react-router-dom";
+import { Bookmark, Heart, Star } from "lucide-react";
+import type { ContentTitle as DetailsContentTitle, UserLists as DetailsUserLists } from "../types/content";
+import { getContentByUid } from "../services/contentService";
+
+export function DetailsPage({ lists, onAdd }: { lists: DetailsUserLists; onAdd: (item: DetailsContentTitle, status: "watching" | "planned" | "completed") => void }) {
+  const { uid = "" } = useParams();
+  const [item, setItem] = useDetailsState<DetailsContentTitle | null>(null);
+  useDetailsEffect(() => { getContentByUid(decodeURIComponent(uid)).then(setItem); }, [uid]);
+  if (!item) return <main className="mx-auto max-w-7xl px-4 py-20 dark:text-white">Загрузка...</main>;
+  return <main><section className="relative overflow-hidden"><div className="absolute inset-0"><img src={item.backdrop || item.poster} className="h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-950/35" /></div><div className="relative mx-auto grid min-h-[620px] max-w-7xl items-center gap-10 px-4 py-14 md:grid-cols-[360px_1fr] md:px-6"><img src={item.poster} className="mx-auto aspect-[3/4] w-full max-w-xs rounded-[2rem] object-cover shadow-2xl" /><div><DetailsLink to="/search" className="mb-6 inline-block rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-white">← Назад</DetailsLink><h1 className="max-w-4xl text-5xl font-black tracking-tight text-white md:text-7xl">{item.title}</h1><p className="mt-2 text-xl font-semibold text-violet-200">{item.originalTitle}</p><p className="mt-6 max-w-3xl text-lg leading-8 text-slate-200">{item.description}</p><div className="mt-8 flex flex-wrap gap-3"><button onClick={() => onAdd(item, "watching")} className="rounded-2xl bg-violet-600 px-5 py-3 font-bold text-white"><Heart className="mr-2 inline" size={18} />Смотрю</button><button onClick={() => onAdd(item, "planned")} className="rounded-2xl bg-white/10 px-5 py-3 font-bold text-white"><Bookmark className="mr-2 inline" size={18} />В план</button><button onClick={() => onAdd(item, "completed")} className="rounded-2xl bg-white/10 px-5 py-3 font-bold text-white"><Star className="mr-2 inline" size={18} />Просмотрено</button></div></div></div></section>{item.trailer && <section className="mx-auto max-w-7xl px-4 py-10 md:px-6"><h2 className="mb-4 text-2xl font-black dark:text-white">Трейлер</h2><div className="overflow-hidden rounded-[2rem] bg-slate-950"><iframe className="aspect-video w-full" src={item.trailer} title={item.title} allowFullScreen /></div></section>}</main>;
+}
